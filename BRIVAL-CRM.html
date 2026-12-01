@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BRIVAL-SG | CRM de Gestão de Projectos</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#eef2f7;color:#1e293b;font-size:14px}
+  .layout{display:flex;min-height:100vh}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{width:252px;background:#0f172a;color:#94a3b8;position:fixed;top:0;left:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;z-index:50}
+  .brand{padding:22px 20px 18px;border-bottom:1px solid #1e293b}
+  .brand h1{font-size:19px;color:#fff;letter-spacing:1.5px;font-weight:700}
+  .brand h1 span{color:#38bdf8}
+  .brand p{font-size:10.5px;color:#64748b;margin-top:3px;letter-spacing:.4px}
+  nav{flex:1;padding:12px 0}
+  .nav-item{display:flex;align-items:center;gap:11px;padding:10px 20px;cursor:pointer;font-size:13.5px;border-left:3px solid transparent;transition:.15s}
+  .nav-item:hover{background:#1e293b;color:#e2e8f0}
+  .nav-item.active{background:#1e293b;color:#38bdf8;border-left-color:#38bdf8;font-weight:600}
+  .nav-item .ic{width:20px;text-align:center;font-size:15px}
+  .sidebar-foot{padding:14px 20px;border-top:1px solid #1e293b;font-size:10.5px;color:#475569;line-height:1.5}
+
+  /* ---------- MAIN ---------- */
+  .main{margin-left:252px;flex:1;padding:26px 30px;max-width:100%}
+  .topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+  .topbar h2{font-size:22px;color:#0f172a;font-weight:700}
+  .topbar .sub{font-size:12.5px;color:#64748b;margin-top:2px}
+
+  /* ---------- CARDS ---------- */
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+  .card{background:#fff;border-radius:12px;padding:18px 20px;box-shadow:0 1px 3px rgba(15,23,42,.08);border:1px solid #e2e8f0}
+  .card .lbl{font-size:11.5px;text-transform:uppercase;letter-spacing:.6px;color:#64748b;font-weight:600;margin-bottom:8px}
+  .card .val{font-size:22px;font-weight:700;color:#0f172a;line-height:1.15}
+  .card .val.green{color:#059669}.card .val.red{color:#dc2626}.card .val.blue{color:#0284c7}.card .val.amber{color:#d97706}
+  .card .hint{font-size:11.5px;color:#94a3b8;margin-top:6px}
+
+  /* ---------- PANELS ---------- */
+  .panel{background:#fff;border-radius:12px;border:1px solid #e2e8f0;box-shadow:0 1px 3px rgba(15,23,42,.06);margin-bottom:22px;overflow:hidden}
+  .panel-h{padding:14px 20px;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:#f8fafc}
+  .panel-h h3{font-size:14.5px;font-weight:700;color:#0f172a}
+  .panel-b{padding:18px 20px}
+
+  /* ---------- FORMS ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:13px}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:11.5px;font-weight:600;color:#475569;letter-spacing:.2px}
+  input,select,textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;font-family:inherit;background:#fff;color:#0f172a;transition:.15s}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:#0284c7;box-shadow:0 0 0 3px rgba(2,132,199,.12)}
+  textarea{resize:vertical;min-height:60px}
+
+  /* ---------- BUTTONS ---------- */
+  button{cursor:pointer;font-family:inherit;font-size:13px;font-weight:600;border:none;border-radius:8px;padding:9px 16px;transition:.15s}
+  .btn{background:#0284c7;color:#fff}
+  .btn:hover{background:#0369a1}
+  .btn-sec{background:#e2e8f0;color:#334155}
+  .btn-sec:hover{background:#cbd5e1}
+  .btn-ok{background:#059669;color:#fff}
+  .btn-ok:hover{background:#047857}
+  .btn-danger{background:#fee2e2;color:#b91c1c}
+  .btn-danger:hover{background:#fecaca}
+  .btn-sm{padding:5px 10px;font-size:11.5px;border-radius:6px}
+  .btn-row{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+
+  /* ---------- TABLES ---------- */
+  .tbl-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#f8fafc;text-align:left;padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#64748b;font-weight:700;border-bottom:1px solid #e2e8f0;white-space:nowrap}
+  td{padding:10px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  tbody tr:hover{background:#f8fafc}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .empty{text-align:center;padding:32px 20px;color:#94a3b8;font-size:13px}
+
+  /* ---------- BADGES ---------- */
+  .badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;letter-spacing:.3px;text-transform:uppercase}
+  .b-plan{background:#e0f2fe;color:#0369a1}
+  .b-exec{background:#fef3c7;color:#b45309}
+  .b-done{background:#d1fae5;color:#047857}
+  .b-sale{background:#ede9fe;color:#6d28d9}
+  .b-cancel{background:#fee2e2;color:#b91c1c}
+  .b-paid{background:#d1fae5;color:#047857}
+  .b-pend{background:#fef3c7;color:#b45309}
+
+  /* ---------- PROGRESS ---------- */
+  .prog{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden}
+  .prog span{display:block;height:100%;background:linear-gradient(90deg,#0284c7,#38bdf8);border-radius:6px;transition:width .4s}
+
+  /* ---------- STEPS ---------- */
+  .step{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px dashed #e2e8f0}
+  .step:last-child{border-bottom:none}
+  .step .box{width:20px;height:20px;border-radius:6px;border:2px solid #cbd5e1;flex-shrink:0;margin-top:2px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;transition:.15s}
+  .step .box.on{background:#059669;border-color:#059669}
+  .step .txt{flex:1}
+  .step .txt b{font-size:13px;color:#0f172a}
+  .step .txt small{display:block;color:#94a3b8;font-size:11.5px;margin-top:2px}
+  .step.done .txt b{text-decoration:line-through;color:#94a3b8}
+
+  /* ---------- MISC ---------- */
+  .tabs{display:flex;gap:6px;border-bottom:2px solid #e2e8f0;margin-bottom:18px;flex-wrap:wrap}
+  .tab{padding:9px 16px;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px}
+  .tab.active{color:#0284c7;border-bottom-color:#0284c7}
+  .note{background:#eff6ff;border-left:3px solid #3b82f6;padding:11px 14px;border-radius:7px;font-size:12.5px;color:#1e40af;margin-bottom:16px;line-height:1.5}
+  .warn{background:#fffbeb;border-left:3px solid #f59e0b;padding:11px 14px;border-radius:7px;font-size:12.5px;color:#92400e;margin-bottom:16px;line-height:1.5}
+  .line-row{display:grid;grid-template-columns:1fr 80px 110px 90px 34px;gap:8px;margin-bottom:8px;align-items:center}
+  .right{text-align:right}
+  .mono{font-family:'Consolas',monospace;font-size:12px}
+  .flex-between{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .mt{margin-top:16px}
+  @media(max-width:900px){
+    .sidebar{width:64px}
+    .brand p,.nav-item span.t,.sidebar-foot{display:none}
+    .brand h1{font-size:12px}
+    .main{margin-left:64px;padding:16px}
+    .nav-item{justify-content:center;padding:13px 0}
+    .line-row{grid-template-columns:1fr 1fr;gap:6px}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>BRIVAL<span>-SG</span></h1>
+      <p>CRM · Gestão de Projectos</p>
+    </div>
+    <nav id="nav">
+      <div class="nav-item active" data-view="dashboard" onclick="go('dashboard')"><span class="ic">📊</span><span class="t">Dashboard</span></div>
+      <div class="nav-item" data-view="projects" onclick="go('projects')"><span class="ic">🏗️</span><span class="t">Projectos</span></div>
+      <div class="nav-item" data-view="clients" onclick="go('clients')"><span class="ic">👥</span><span class="t">Clientes</span></div>
+      <div class="nav-item" data-view="products" onclick="go('products')"><span class="ic">📦</span><span class="t">Produtos & Stock</span></div>
+      <div class="nav-item" data-view="sales" onclick="go('sales')"><span class="ic">💰</span><span class="t">Vendas</span></div>
+      <div class="nav-item" data-view="invoices" onclick="go('invoices')"><span class="ic">🧾</span><span class="t">Facturas</span></div>
+      <div class="nav-item" data-view="employees" onclick="go('employees')"><span class="ic">👷</span><span class="t">Funcionários</span></div>
+      <div class="nav-item" data-view="equipments" onclick="go('equipments')"><span class="ic">🚜</span><span class="t">Equipamentos</span></div>
+      <div class="nav-item" data-view="fixedcosts" onclick="go('fixedcosts')"><span class="ic">🔁</span><span class="t">Custos Fixos</span></div>
+      <div class="nav-item" data-view="office" onclick="go('office')"><span class="ic">🏢</span><span class="t">Desp. Escritório</span></div>
+      <div class="nav-item" data-view="reports" onclick="go('reports')"><span class="ic">📈</span><span class="t">Relatórios & 5 Anos</span></div>
+    </nav>
+    <div class="sidebar-foot">
+      NIF: 5000524280<br>
+      Icolo e Bengo · Zango 1<br>
+      Bairro Boa Esperança
+    </div>
+  </aside>
+
+  <main class="main">
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+/* =====================================================================
+   BRIVAL-SG · CRM DE GESTÃO DE PROJECTOS
+   Arquitectura: SPA em JS puro + persistência em localStorage
+   ===================================================================== */
+
+/* ------------------------- BASE DE DADOS ------------------------- */
+const KEY = 'brivalsg_crm_v3';
+const COMPANY = {
+  nome: 'BRIVAL-SG',
+  nif: '5000524280',
+  endereco: 'Icolo e Bengo, Zango 1, Bairro Boa Esperança',
+  email: 'geral@brivalsg.ao',
+  tel: '+244 900 000 000'
+};
+
+let DB = {
+  projects: [], clients: [], products: [], sales: [],
+  invoices: [], employees: [], equipments: [],
+  fixedCosts: [], officeExpenses: [],
+  config: { iva: 14 }
+};
+
+function save(){ localStorage.setItem(KEY, JSON.stringify(DB)); }
+function load(){
+  const raw = localStorage.getItem(KEY);
+  if(raw){
+    try{ DB = Object.assign(DB, JSON.parse(raw)); }catch(e){ console.warn('Erro ao carregar', e); }
+  }
+}
+
+/* ------------------------- UTILITÁRIOS ------------------------- */
+const uid = () => Math.random().toString(36).slice(2,9) + Date.now().toString(36).slice(-3);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n = v => { const x = parseFloat(String(v).replace(',', '.')); return isNaN(x) ? 0 : x; };
+const fmt = v => new Intl.NumberFormat('pt-AO', {minimumFractionDigits:2, maximumFractionDigits:2}).format(v||0) + ' Kz';
+const fmtN = v => new Intl.NumberFormat('pt-AO', {minimumFractionDigits:2, maximumFractionDigits:2}).format(v||0);
+const today = () => new Date().toISOString().slice(0,10);
+const monthKey = d => (d || today()).slice(0,7);
+
+function dataBR(d){ if(!d) return '—'; const [y,m,dd]=d.split('-'); return `${dd}/${m}/${y}`; }
+function mesesEntre(d1, d2){
+  const a = new Date(d1), b = new Date(d2);
+  return Math.max(0, (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth()));
+}
+
+/* ------------------------- LEGISLAÇÃO ANGOLANA ------------------------- */
+/* IRT — Tabela Trabalho por Conta de Outrem (Lei 11/22) */
+const IRT_ESCALOES = [
+  { max: 100000,   taxa: 0,     abater: 0 },
+  { max: 150000,   taxa: 0.13,  abater: 13000 },
+  { max: 200000,   taxa: 0.16,  abater: 17500 },
+  { max: 300000,   taxa: 0.18,  abater: 21500 },
+  { max: 500000,   taxa: 0.19,  abater: 24500 },
+  { max: 1000000,  taxa: 0.20,  abater: 29500 },
+  { max: 1500000,  taxa: 0.21,  abater: 39500 },
+  { max: 2000000,  taxa: 0.22,  abater: 54500 },
+  { max: 2500000,  taxa: 0.23,  abater: 74500 },
+  { max: Infinity, taxa: 0.245, abater: 112000 }
+];
+function calcIRT(base){
+  for(const e of IRT_ESCALOES){
+    if(base <= e.max) return Math.max(0, base * e.taxa - e.abater);
+  }
+  return 0;
+}
+const INSS_TRAB = 0.03;   // 3% trabalhador
+const INSS_EMP  = 0.08;   // 8% empregador
+const SALARIO_MINIMO = 70000;
+
+/* Calcula processamento salarial completo */
+function processarSalario(base, subsidios){
+  const bruto = n(base) + n(subsidios);
+  const inssTrab = bruto * INSS_TRAB;
+  const inssEmp  = bruto * INSS_EMP;
+  const irt      = calcIRT(bruto - inssTrab); // base IRT = bruto - INSS trabalhador
+  const liquido  = bruto - inssTrab - irt;
+  const custoEmpresa = bruto + inssEmp;
+  return { bruto, inssTrab, inssEmp, irt, liquido, custoEmpresa };
+}
+
+/* ------------------------- FINANCEIRO ------------------------- */
+function projectFinance(pid){
+  const sales = DB.sales.filter(s => s.projectId === pid);
+  const receita = sales.reduce((a,s) => a + n(s.total), 0);
+  const cogs = sales.reduce((a,s) => {
+    const p = DB.products.find(x => x.id === s.productId);
+    return a + (p ? n(p.custo) * n(s.qty) : 0);
+  }, 0);
+
+  const funcs = DB.employees.filter(e => e.projectId === pid);
+  const salarios = funcs.reduce((a,e) =>
+    a + (e.pagamentos || []).reduce((b,p) => b + n(p.custoEmpresa), 0), 0);
+
+  const equipDep = DB.equipments.filter(e => e.projectId === pid)
+    .reduce((a,e) => a + depreciacaoAcumulada(e), 0);
+
+  const fixos = DB.fixedCosts.filter(f => f.projectId === pid)
+    .reduce((a,f) => a + (f.pagamentos || []).reduce((b,p) => b + n(p.valor), 0), 0);
+
+  const escritorio = DB.officeExpenses.filter(o => o.projectId === pid)
+    .reduce((a,o) => a + n(o.valor), 0);
+
+  const custoTotal = cogs + salarios + equipDep + fixos + escritorio;
+  const lucro = receita - custoTotal;
+
+  return { receita, cogs, salarios, equipDep, fixos, escritorio, custoTotal, lucro,
+           margem: receita > 0 ? (lucro/receita)*100 : 0 };
+}
+
+function globalFinance(){
+  const t = { receita:0, cogs:0, salarios:0, equipDep:0, fixos:0, escritorio:0, custoTotal:0, lucro:0, margem:0 };
+  DB.projects.forEach(p => {
+    const f = projectFinance(p.id);
+    for(const k of ['receita','cogs','salarios','equipDep','fixos','escritorio','custoTotal','lucro']) t[k] += f[k];
+  });
+  t.margem = t.receita > 0 ? (t.lucro/t.receita)*100 : 0;
+  return t;
+}
+
+/* Depreciação linear */
+function depreciacaoMensal(eq){
+  const vida = n(eq.vidaUtil) || 5;
+  const residual = n(eq.valorResidual);
+  return (n(eq.custo) - residual) / (vida * 12);
+}
+function depreciacaoAcumulada(eq){
+  const meses = mesesEntre(eq.dataCompra || today(), today()) + 1;
+  const max = n(eq.custo) - n(eq.valorResidual);
+  return Math.min(max, depreciacaoMensal(eq) * meses);
+}
+
+/* ------------------------- NAVEGAÇÃO ------------------------- */
+let currentView = 'dashboard';
+let currentParam = null;
+let uiTab = {};
+
+function go(view, param){
+  currentView = view; currentParam = param || null;
+  window.scrollTo(0,0);
+  render();
+}
+
+function render(){
+  document.querySelectorAll('.nav-item').forEach(el =>
+    el.classList.toggle('active', el.dataset.view === currentView));
+  const c = document.getElementById('content');
+  const map = {
+    dashboard: viewDashboard, projects: viewProjects, project: viewProjectDetail,
+    clients: viewClients, products: viewProducts, sales: viewSales,
+    invoices: viewInvoices, employees: viewEmployees, equipments: viewEquipments,
+    fixedcosts: viewFixedCosts, office: viewOffice, reports: viewReports
+  };
+  c.innerHTML = (map[currentView] || viewDashboard)();
+}
+
+/* ------------------------- HELPERS DE UI ------------------------- */
+function projectOptions(sel){
+  return DB.projects.map(p =>
+    `<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.nome)}</option>`).join('');
+}
+function clientOptions(sel){
+  return DB.clients.map(c =>
+    `<option value="${c.id}" ${sel===c.id?'selected':''}>${esc(c.nome)}</option>`).join('');
+}
+function productOptions(sel){
+  return DB.products.map(p =>
+    `<option value="${p.id}" ${sel===p.id?'selected':''}>${esc(p.nome)} (stock: ${p.tipo==='servico'?'—':p.stock})</option>`).join('');
+}
+function statusBadge(s){
+  const m = { 'Planeamento':'b-plan', 'Em Execução':'b-exec', 'Concluído':'b-done',
+              'Em Vendas':'b-sale', 'Cancelado':'b-cancel' };
+  return `<span class="badge ${m[s]||'b-plan'}">${esc(s)}</span>`;
+}
+
+/* =====================================================================
+   1. DASHBOARD
+   ===================================================================== */
+function viewDashboard(){
+  const g = globalFinance();
+  const ativos = DB.projects.filter(p => p.estado !== 'Concluído' && p.estado !== 'Cancelado').length;
+  const concluidos = DB.projects.filter(p => p.estado === 'Concluído' || p.estado === 'Em Vendas').length;
+  const stockBaixo = DB.products.filter(p => p.tipo === 'produto' && n(p.stock) <= n(p.stockMin)).length;
+  const pendentes = DB.invoices.filter(i => i.estado === 'Pendente').reduce((a,i) => a + n(i.total), 0);
+
+  let projRows = DB.projects.slice().reverse().slice(0,6).map(p => {
+    const f = projectFinance(p.id);
+    const prog = progressoProjecto(p);
+    return `<tr>
+      <td><b style="cursor:pointer;color:#0284c7" onclick="go('project','${p.id}')">${esc(p.nome)}</b>
+          <div style="font-size:11px;color:#94a3b8">${esc(p.tipo)}</div></td>
+      <td>${statusBadge(p.estado)}</td>
+      <td style="min-width:110px">
+        <div class="prog"><span style="width:${prog}%"></span></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:3px">${prog}%</div>
+      </td>
+      <td class="num">${fmt(f.receita)}</td>
+      <td class="num" style="color:#dc2626">${fmt(f.custoTotal)}</td>
+      <td class="num" style="color:${f.lucro>=0?'#059669':'#dc2626'};font-weight:700">${fmt(f.lucro)}</td>
+    </tr>`;
+  }).join('');
+
+  if(!projRows) projRows = `<tr><td colspan="6" class="empty">Nenhum projecto criado. Vá a <b>Projectos</b> para começar.</td></tr>`;
+
+  return `
+  <div class="topbar">
+    <div>
+      <h2>Dashboard</h2>
+      <div class="sub">Visão geral da actividade · ${esc(COMPANY.nome)} · NIF ${esc(COMPANY.nif)}</div>
+    </div>
+    <div style="font-size:12px;color:#64748b">${dataBR(today())}</div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="lbl">Projectos Activos</div><div class="val blue">${ativos}</div><div class="hint">${concluidos} concluídos / em vendas</div></div>
+    <div class="card"><div class="lbl">Receita Total</div><div class="val green">${fmt(g.receita)}</div><div class="hint">${DB.sales.length} venda(s) registada(s)</div></div>
+    <div class="card"><div class="lbl">Custos Totais</div><div class="val red">${fmt(g.custoTotal)}</div><div class="hint">Operacionais + produção</div></div>
+    <div class="card"><div class="lbl">Lucro / Ganho</div><div class="val ${g.lucro>=0?'green':'red'}">${fmt(g.lucro)}</div><div class="hint">Margem: ${g.margem.toFixed(1)}%</div></div>
+    <div class="card"><div class="lbl">Facturas Pendentes</div><div class="val amber">${fmt(pendentes)}</div><div class="hint">${DB.invoices.filter(i=>i.estado==='Pendente').length} por liquidar</div></div>
+    <div class="card"><div class="lbl">Alertas de Stock</div><div class="val ${stockBaixo?'red':'green'}">${stockBaixo}</div><div class="hint">Produtos abaixo do mínimo</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Projectos Recentes</h3><button class="btn btn-sm" onclick="go('projects')">Gerir Projectos</button></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Projecto</th><th>Estado</th><th>Progresso</th><th class="num">Receita</th><th class="num">Custos</th><th class="num">Lucro</th></tr></thead>
+        <tbody>${projRows}</tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Resumo Financeiro Consolidado</h3></div>
+    <div class="panel-b">
+      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+        <div><div class="lbl" style="font-size:11px;color:#64748b;font-weight:600">CMV / Custo Produtos</div><div style="font-size:16px;font-weight:700">${fmt(g.cogs)}</div></div>
+        <div><div class="lbl" style="font-size:11px;color:#64748b;font-weight:600">Salários (c/ encargos)</div><div style="font-size:16px;font-weight:700">${fmt(g.salarios)}</div></div>
+        <div><div class="lbl" style="font-size:11px;color:#64748b;font-weight:600">Depreciação Equip.</div><div style="font-size:16px;font-weight:700">${fmt(g.equipDep)}</div></div>
+        <div><div class="lbl" style="font-size:11px;color:#64748b;font-weight:600">Custos Fixos</div><div style="font-size:16px;font-weight:700">${fmt(g.fixos)}</div></div>
+        <div><div class="lbl" style="font-size:11px;color:#64748b;font-weight:600">Desp. Escritório</div><div style="font-size:16px;font-weight:700">${fmt(g.escritorio)}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   2. PROJECTOS
+   ===================================================================== */
+const MODELOS_STEPS = {
+  'Obra / Construção': ['Estudo e Planificação','Licenciamento e Alvará','Preparação do Terreno','Fundações','Estrutura / Betão','Alvenaria','Instalações (Água/Luz)','Acabamentos','Fiscalização e Vistoria','Entrega da Obra','Comercialização / Vendas'],
+  'Negócio / Empresa': ['Ideação','Estudo de Mercado','Plano de Negócio','Captação de Financiamento','Constituição Legal','Implementação','Operação Inicial','Marketing e Vendas','Consolidação'],
+  'Prestação de Serviços': ['Levantamento de Requisitos','Proposta Comercial','Contratação','Execução do Serviço','Controlo de Qualidade','Entrega','Facturação','Acompanhamento Pós-venda'],
+  'Outro': ['Planeamento','Execução','Controlo','Encerramento']
+};
+
+function progressoProjecto(p){
+  const s = p.steps || [];
+  if(!s.length) return 0;
+  return Math.round(s.filter(x => x.done).length / s.length * 100);
+}
+
+function viewProjects(){
+  const rows = DB.projects.slice().reverse().map(p => {
+    const f = projectFinance(p.id);
+    const prog = progressoProjecto(p);
+    const cli = DB.clients.find(c => c.id === p.clienteId);
+    return `<tr>
+      <td><b style="cursor:pointer;color:#0284c7" onclick="go('project','${p.id}')">${esc(p.nome)}</b>
+        <div style="font-size:11px;color:#94a3b8">${esc(p.tipo)} · ${cli?esc(cli.nome):'Sem cliente'}</div></td>
+      <td>${statusBadge(p.estado)}</td>
+      <td style="min-width:100px"><div class="prog"><span style="width:${prog}%"></span></div>
+        <div style="font-size:11px;color:#94a3b8;margin-top:3px">${prog}%</div></td>
+      <td class="num">${fmt(p.orcamento)}</td>
+      <td class="num" style="color:#059669">${fmt(f.receita)}</td>
+      <td class="num" style="color:#dc2626">${fmt(f.custoTotal)}</td>
+      <td class="num" style="color:${f.lucro>=0?'#059669':'#dc2626'};font-weight:700">${fmt(f.lucro)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="go('project','${p.id}')">Abrir</button>
+        <button class="btn btn-sm btn-danger" onclick="delProject('${p.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="topbar"><div><h2>Projectos</h2><div class="sub">Criação e gestão completa de projectos</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Novo Projecto</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addProject(event)">
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Nome do Projecto *</label><input name="nome" required placeholder="Ex.: Construção de Armazém Zango 1"></div>
+          <div class="field"><label>Tipo *</label>
+            <select name="tipo" required onchange="sugerirSteps(this.value)">
+              ${Object.keys(MODELOS_STEPS).map(t=>`<option>${t}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field"><label>Cliente</label><select name="clienteId"><option value="">— Sem cliente —</option>${clientOptions()}</select></div>
+          <div class="field"><label>Data de Início</label><input type="date" name="inicio" value="${today()}"></div>
+          <div class="field"><label>Data Prevista de Fim</label><input type="date" name="fim"></div>
+          <div class="field"><label>Orçamento (Kz)</label><input type="number" step="0.01" name="orcamento" placeholder="0.00"></div>
+          <div class="field"><label>Estado</label>
+            <select name="estado">
+              <option>Planeamento</option><option>Em Execução</option>
+              <option>Concluído</option><option>Em Vendas</option><option>Cancelado</option>
+            </select>
+          </div>
+        </div>
+        <div class="field mt"><label>Descrição</label><textarea name="descricao" placeholder="Objectivo, âmbito e observações do projecto..."></textarea></div>
+        <div class="btn-row"><button class="btn" type="submit">➕ Criar Projecto</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Lista de Projectos (${DB.projects.length})</h3></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Projecto</th><th>Estado</th><th>Progresso</th><th class="num">Orçamento</th><th class="num">Receita</th><th class="num">Custos</th><th class="num">Lucro</th><th></th></tr></thead>
+        <tbody>${rows || `<tr><td colspan="8" class="empty">Ainda não existem projectos.</td></tr>`}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function sugerirSteps(tipo){
+  /* apenas informativo — os passos são criados no servidor local ao criar */
+}
+
+function addProject(ev){
+  ev.preventDefault();
+  const f = ev.target;
+  const tipo = f.tipo.value;
+  const steps = (MODELOS_STEPS[tipo] || MODELOS_STEPS['Outro'])
+    .map(s => ({ id: uid(), nome: s, done: false, data: '', notas: '' }));
+
+  DB.projects.push({
+    id: uid(),
+    nome: f.nome.value.trim(),
+    tipo,
+    clienteId: f.clienteId.value,
+    inicio: f.inicio.value,
+    fim: f.fim.value,
+    orcamento: n(f.orcamento.value),
+    estado: f.estado.value,
+    descricao: f.descricao.value.trim(),
+    steps,
+    criadoEm: new Date().toISOString()
+  });
+  save(); render();
+  return false;
+}
+
+function delProject(id){
+  if(!confirm('Eliminar este projecto e todos os registos associados? Esta acção é irreversível.')) return;
+  DB.projects = DB.projects.filter(p => p.id !== id);
+  DB.sales = DB.sales.filter(s => s.projectId !== id);
+  DB.employees = DB.employees.filter(e => e.projectId !== id);
+  DB.equipments = DB.equipments.filter(e => e.projectId !== id);
+  DB.fixedCosts = DB.fixedCosts.filter(x => x.projectId !== id);
+  DB.officeExpenses = DB.officeExpenses.filter(x => x.projectId !== id);
+  save(); render();
+}
+
+/* ---------- DETALHE DO PROJECTO ---------- */
+function viewProjectDetail(){
+  const p = DB.projects.find(x => x.id === currentParam);
+  if(!p) return `<div class="panel"><div class="panel-b empty">Projecto não encontrado.</div></div>`;
+  const f = projectFinance(p.id);
+  const cli = DB.clients.find(c => c.id === p.clienteId);
+  const prog = progressoProjecto(p);
+  const steps = p.steps || [];
+
+  const stepHtml = steps.map((s,i) => `
+    <div class="step ${s.done?'done':''}">
+      <div class="box ${s.done?'on':''}" onclick="toggleStep('${p.id}','${s.id}')">${s.done?'✓':''}</div>
+      <div class="txt">
+        <b>${i+1}. ${esc(s.nome)}</b>
+        <small>${s.data ? 'Concluído em ' + dataBR(s.data) : 'Pendente'}${s.notas ? ' · ' + esc(s.notas) : ''}</small>
+      </div>
+      <button class="btn btn-sm btn-sec" onclick="editStep('${p.id}','${s.id}')">Nota</button>
+      <button class="btn btn-sm btn-danger" onclick="delStep('${p.id}','${s.id}')">✕</button>
+    </div>`).join('');
+
+  const empRows = DB.employees.filter(e => e.projectId === p.id).map(e => {
+    const pagos = (e.pagamentos||[]).reduce((a,x) => a + n(x.custoEmpresa), 0);
+    return `<tr><td>${esc(e.nome)}</td><td>${esc(e.funcao)}</td>
+      <td class="num">${fmt(e.salarioBase)}</td>
+      <td class="num">${fmt(pagos)}</td>
+      <td><button class="btn btn-sm btn-ok" onclick="pagarSalario('${e.id}')">Pagar Mês</button></td></tr>`;
+  }).join('') || `<tr><td colspan="5" class="empty">Sem funcionários.</td></tr>`;
+
+  const eqRows = DB.equipments.filter(e => e.projectId === p.id).map(e => `
+    <tr><td>${esc(e.nome)}</td><td class="num">${fmt(e.custo)}</td>
+    <td class="num">${fmt(depreciacaoMensal(e))}/mês</td>
+    <td class="num">${fmt(depreciacaoAcumulada(e))}</td>
+    <td class="num">${fmt(n(e.custo) - depreciacaoAcumulada(e))}</td></tr>`).join('')
+    || `<tr><td colspan="5" class="empty">Sem equipamentos.</td></tr>`;
+
+  const vendasRows = DB.sales.filter(s => s.projectId === p.id).map(s => `
+    <tr><td>${dataBR(s.data)}</td><td>${esc(s.desc)}</td>
+    <td class="num">${s.qty}</td><td class="num">${fmt(s.price)}</td>
+    <td class="num" style="font-weight:700">${fmt(s.total)}</td></tr>`).join('')
+    || `<tr><td colspan="5" class="empty">Sem vendas registadas.</td></tr>`;
+
+  return `
+  <div class="topbar">
+    <div>
+      <div style="font-size:12px;color:#0284c7;cursor:pointer;margin-bottom:4px" onclick="go('projects')">← Voltar aos Projectos</div>
+      <h2>${esc(p.nome)}</h2>
+      <div class="sub">${esc(p.tipo)} · ${cli?esc(cli.nome):'Sem cliente'} · Início ${dataBR(p.inicio)}</div>
+    </div>
+    <div>${statusBadge(p.estado)}</div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="lbl">Orçamento</div><div class="val blue">${fmt(p.orcamento)}</div></div>
+    <div class="card"><div class="lbl">Receita</div><div class="val green">${fmt(f.receita)}</div></div>
+    <div class="card"><div class="lbl">Custos</div><div class="val red">${fmt(f.custoTotal)}</div></div>
+    <div class="card"><div class="lbl">Lucro</div><div class="val ${f.lucro>=0?'green':'red'}">${fmt(f.lucro)}</div>
+      <div class="hint">Margem ${f.margem.toFixed(1)}%</div></div>
+    <div class="card"><div class="lbl">Progresso</div><div class="val amber">${prog}%</div>
+      <div class="prog" style="margin-top:8px"><span style="width:${prog}%"></span></div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Acompanhamento Passo a Passo</h3>
+      <button class="btn btn-sm btn-sec" onclick="addStepPrompt('${p.id}')">➕ Adicionar Passo</button></div>
+    <div class="panel-b">${stepHtml || '<div class="empty">Sem passos definidos.</div>'}</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Detalhe de Custos</h3></div>
+    <div class="panel-b">
+      <table>
+        <tbody>
+          <tr><td>Custo dos Produtos Vendidos (CMV)</td><td class="num">${fmt(f.cogs)}</td></tr>
+          <tr><td>Salários + Encargos (INSS 8%)</td><td class="num">${fmt(f.salarios)}</td></tr>
+          <tr><td>Depreciação de Equipamentos</td><td class="num">${fmt(f.equipDep)}</td></tr>
+          <tr><td>Custos Fixos Pagos</td><td class="num">${fmt(f.fixos)}</td></tr>
+          <tr><td>Despesas de Escritório</td><td class="num">${fmt(f.escritorio)}</td></tr>
+          <tr style="background:#f8fafc;font-weight:700"><td>TOTAL DE CUSTOS</td><td class="num" style="color:#dc2626">${fmt(f.custoTotal)}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Funcionários do Projecto</h3>
+      <button class="btn btn-sm btn-sec" onclick="go('employees')">Gerir</button></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Nome</th><th>Função</th><th class="num">Salário Base</th><th class="num">Já Pago</th><th></th></tr></thead>
+      <tbody>${empRows}</tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Equipamentos</h3><button class="btn btn-sm btn-sec" onclick="go('equipments')">Gerir</button></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Equipamento</th><th class="num">Custo</th><th class="num">Deprec./Mês</th><th class="num">Acumulada</th><th class="num">Valor Líquido</th></tr></thead>
+      <tbody>${eqRows}</tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Vendas do Projecto</h3><button class="btn btn-sm btn-sec" onclick="go('sales')">Registar Venda</button></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Data</th><th>Descrição</th><th class="num">Qtd</th><th class="num">Preço Unit.</th><th class="num">Total</th></tr></thead>
+      <tbody>${vendasRows}</tbody>
+    </table></div>
+  </div>
+
+  ${p.descricao ? `<div class="panel"><div class="panel-h"><h3>Descrição</h3></div><div class="panel-b" style="color:#475569;line-height:1.6">${esc(p.descricao)}</div></div>` : ''}
+  `;
+}
+
+function toggleStep(pid, sid){
+  const p = DB.projects.find(x => x.id === pid); if(!p) return;
+  const s = p.steps.find(x => x.id === sid); if(!s) return;
+  s.done = !s.done;
+  s.data = s.done ? today() : '';
+  /* Ao concluir todos os passos, sugerir mudança de estado */
+  if(p.steps.every(x => x.done) && p.estado === 'Em Execução') p.estado = 'Concluído';
+  save(); render();
+}
+function delStep(pid, sid){
+  const p = DB.projects.find(x => x.id === pid); if(!p) return;
+  p.steps = p.steps.filter(x => x.id !== sid); save(); render();
+}
+function addStepPrompt(pid){
+  const nome = prompt('Nome do novo passo:');
+  if(!nome) return;
+  const p = DB.projects.find(x => x.id === pid);
+  p.steps.push({ id: uid(), nome, done: false, data: '', notas: '' });
+  save(); render();
+}
+function editStep(pid, sid){
+  const p = DB.projects.find(x => x.id === pid);
+  const s = p.steps.find(x => x.id === sid);
+  const nota = prompt('Nota / observação para este passo:', s.notas || '');
+  if(nota === null) return;
+  s.notas = nota; save(); render();
+}
+
+/* =====================================================================
+   3. CLIENTES
+   ===================================================================== */
+function viewClients(){
+  const rows = DB.clients.map(c => {
+    const facturas = DB.invoices.filter(i => i.clienteId === c.id);
+    const totalFact = facturas.reduce((a,i) => a + n(i.total), 0);
+    const projs = DB.projects.filter(p => p.clienteId === c.id).length;
+    return `<tr>
+      <td><b>${esc(c.nome)}</b><div style="font-size:11px;color:#94a3b8">${esc(c.tipo||'—')}</div></td>
+      <td>${esc(c.nif||'—')}</td>
+      <td>${esc(c.telefone||'—')}<div style="font-size:11px;color:#94a3b8">${esc(c.email||'')}</div></td>
+      <td>${esc(c.endereco||'—')}</td>
+      <td class="num">${projs}</td>
+      <td class="num">${fmt(totalFact)}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="delClient('${c.id}')">✕</button></td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="topbar"><div><h2>Clientes</h2><div class="sub">Cadastro de clientes da BRIVAL-SG</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Novo Cliente</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addClient(event)">
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Nome / Razão Social *</label><input name="nome" required></div>
+          <div class="field"><label>Tipo</label>
+            <select name="tipo"><option>Particular</option><option>Empresa</option><option>Instituição Pública</option></select></div>
+          <div class="field"><label>NIF</label><input name="nif" placeholder="5000000000"></div>
+          <div class="field"><label>Telefone</label><input name="telefone" placeholder="+244 9xx xxx xxx"></div>
+          <div class="field"><label>E-mail</label><input type="email" name="email"></div>
+          <div class="field" style="grid-column:span 2"><label>Endereço</label><input name="endereco" placeholder="Bairro, Município, Província"></div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">➕ Adicionar Cliente</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Carteira de Clientes (${DB.clients.length})</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Cliente</th><th>NIF</th><th>Contacto</th><th>Endereço</th><th class="num">Projectos</th><th class="num">Facturado</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" class="empty">Sem clientes registados.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function addClient(ev){
+  ev.preventDefault(); const f = ev.target;
+  DB.clients.push({ id: uid(), nome: f.nome.value.trim(), tipo: f.tipo.value,
+    nif: f.nif.value.trim(), telefone: f.telefone.value.trim(),
+    email: f.email.value.trim(), endereco: f.endereco.value.trim() });
+  save(); render(); return false;
+}
+function delClient(id){
+  if(!confirm('Eliminar cliente?')) return;
+  DB.clients = DB.clients.filter(c => c.id !== id); save(); render();
+}
+
+/* =====================================================================
+   4. PRODUTOS & STOCK
+   ===================================================================== */
+function viewProducts(){
+  const rows = DB.products.map(p => {
+    const alerta = p.tipo === 'produto' && n(p.stock) <= n(p.stockMin);
+    const margem = n(p.preco) - n(p.custo);
+    return `<tr>
+      <td><b>${esc(p.nome)}</b><div style="font-size:11px;color:#94a3b8">${esc(p.categoria||'—')}</div></td>
+      <td><span class="badge ${p.tipo==='servico'?'b-sale':'b-plan'}">${p.tipo==='servico'?'Serviço':'Produto'}</span></td>
+      <td class="num" style="color:${alerta?'#dc2626':'#0f172a'};font-weight:${alerta?'700':'400'}">
+        ${p.tipo==='servico'?'—':p.stock} ${p.tipo==='produto'?'<div style="font-size:10px;color:#94a3b8">mín: '+n(p.stockMin)+'</div>':''}
+      </td>
+      <td class="num">${fmt(p.custo)}</td>
+      <td class="num">${fmt(p.preco)}</td>
+      <td class="num" style="color:${margem>=0?'#059669':'#dc2626'}">${fmt(margem)}</td>
+      <td style="white-space:nowrap">
+        ${p.tipo==='produto'?`<button class="btn btn-sm btn-sec" onclick="ajustarStock('${p.id}')">±Stock</button>`:''}
+        <button class="btn btn-sm btn-danger" onclick="delProduct('${p.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="topbar"><div><h2>Produtos & Serviços</h2><div class="sub">Catálogo e gestão de stock</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Novo Item</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addProduct(event)">
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Nome *</label><input name="nome" required></div>
+          <div class="field"><label>Tipo *</label><select name="tipo"><option value="produto">Produto</option><option value="servico">Serviço</option></select></div>
+          <div class="field"><label>Categoria</label><input name="categoria" placeholder="Ex.: Materiais, Mão-de-obra"></div>
+          <div class="field"><label>Preço de Custo (Kz)</label><input type="number" step="0.01" name="custo" placeholder="0.00"></div>
+          <div class="field"><label>Preço de Venda (Kz) *</label><input type="number" step="0.01" name="preco" required placeholder="0.00"></div>
+          <div class="field"><label>Stock Inicial</label><input type="number" step="1" name="stock" value="0"></div>
+          <div class="field"><label>Stock Mínimo</label><input type="number" step="1" name="stockMin" value="0"></div>
+          <div class="field"><label>Unidade</label><input name="unidade" placeholder="un, kg, m², h"></div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">➕ Adicionar Item</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Catálogo (${DB.products.length})</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Item</th><th>Tipo</th><th class="num">Stock</th><th class="num">Custo</th><th class="num">Preço</th><th class="num">Margem</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="7" class="empty">Sem produtos ou serviços.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function addProduct(ev){
+  ev.preventDefault(); const f = ev.target;
+  DB.products.push({ id: uid(), nome: f.nome.value.trim(), tipo: f.tipo.value,
+    categoria: f.categoria.value.trim(), custo: n(f.custo.value), preco: n(f.preco.value),
+    stock: n(f.stock.value), stockMin: n(f.stockMin.value), unidade: f.unidade.value.trim() || 'un' });
+  save(); render(); return false;
+}
+function delProduct(id){
+  if(!confirm('Eliminar item do catálogo?')) return;
+  DB.products = DB.products.filter(p => p.id !== id); save(); render();
+}
+function ajustarStock(id){
+  const p = DB.products.find(x => x.id === id);
+  const v = prompt(`Novo stock para "${p.nome}" (actual: ${p.stock}):`, p.stock);
+  if(v === null) return;
+  p.stock = n(v); save(); render();
+}
+
+/* =====================================================================
+   5. VENDAS
+   ===================================================================== */
+function viewSales(){
+  const rows = DB.sales.slice().reverse().map(s => {
+    const proj = DB.projects.find(p => p.id === s.projectId);
+    const cli = DB.clients.find(c => c.id === s.clienteId);
+    return `<tr>
+      <td>${dataBR(s.data)}</td>
+      <td>${proj?esc(proj.nome):'—'}</td>
+      <td>${cli?esc(cli.nome):'—'}</td>
+      <td>${esc(s.desc)}</td>
+      <td class="num">${s.qty}</td>
+      <td class="num">${fmt(s.price)}</td>
+      <td class="num" style="font-weight:700;color:#059669">${fmt(s.total)}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="delSale('${s.id}')">✕</button></td>
+    </tr>`;
+  }).join('');
+  const total = DB.sales.reduce((a,s) => a + n(s.total), 0);
+
+  return `
+  <div class="topbar"><div><h2>Vendas</h2><div class="sub">Registo de vendas de produtos e serviços por projecto</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Registar Venda</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addSale(event)">
+        <div class="grid">
+          <div class="field"><label>Projecto *</label><select name="projectId" required>${projectOptions()}</select></div>
+          <div class="field"><label>Cliente</label><select name="clienteId"><option value="">—</option>${clientOptions()}</select></div>
+          <div class="field"><label>Produto / Serviço</label>
+            <select name="productId" onchange="preencherPreco(this)">
+              <option value="">— Venda avulsa —</option>${productOptions()}
+            </select></div>
+          <div class="field" style="grid-column:span 2"><label>Descrição *</label><input name="desc" required placeholder="Descrição da venda"></div>
+          <div class="field"><label>Quantidade *</label><input type="number" step="0.01" name="qty" value="1" required></div>
+          <div class="field"><label>Preço Unitário (Kz) *</label><input type="number" step="0.01" name="price" id="salePrice" required></div>
+          <div class="field"><label>Data</label><input type="date" name="data" value="${today()}"></div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">💰 Registar Venda</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Histórico de Vendas</h3>
+      <div style="font-weight:700;color:#059669">Total: ${fmt(total)}</div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Data</th><th>Projecto</th><th>Cliente</th><th>Descrição</th><th class="num">Qtd</th><th class="num">Preço</th><th class="num">Total</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="8" class="empty">Sem vendas registadas.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function preencherPreco(sel){
+  const p = DB.products.find(x => x.id === sel.value);
+  if(p) document.getElementById('salePrice').value = p.preco;
+}
+function addSale(ev){
+  ev.preventDefault(); const f = ev.target;
+  const qty = n(f.qty.value), price = n(f.price.value);
+  const pid = f.productId.value;
+  const prod = DB.products.find(p => p.id === pid);
+  if(prod && prod.tipo === 'produto'){
+    if(n(prod.stock) < qty){ alert(`Stock insuficiente! Stock actual: ${prod.stock}`); return false; }
+    prod.stock = n(prod.stock) - qty;
+  }
+  DB.sales.push({ id: uid(), projectId: f.projectId.value, clienteId: f.clienteId.value,
+    productId: pid, desc: f.desc.value.trim(), qty, price,
+    total: qty * price, data: f.data.value || today() });
+  save(); render(); return false;
+}
+function delSale(id){
+  if(!confirm('Eliminar venda? O stock será reposto.')) return;
+  const s = DB.sales.find(x => x.id === id);
+  if(s && s.productId){
+    const p = DB.products.find(x => x.id === s.productId);
+    if(p && p.tipo === 'produto') p.stock = n(p.stock) + n(s.qty);
+  }
+  DB.sales = DB.sales.filter(x => x.id !== id); save(); render();
+}
+
+/* =====================================================================
+   6. FACTURAS
+   ===================================================================== */
+function proximoNumeroFactura(){
+  const ano = new Date().getFullYear();
+  const doAno = DB.invoices.filter(i => i.numero && i.numero.includes('/'+ano+'/'));
+  const seq = String(doAno.length + 1).padStart(3, '0');
+  return `FT ${ano}/${seq}`;
+}
+
+function viewInvoices(){
+  const rows = DB.invoices.slice().reverse().map(i => {
+    const cli = DB.clients.find(c => c.id === i.clienteId);
+    return `<tr>
+      <td><b>${esc(i.numero)}</b></td>
+      <td>${dataBR(i.data)}</td>
+      <td>${cli?esc(cli.nome):'—'}</td>
+      <td class="num">${fmt(i.subtotal)}</td>
+      <td class="num">${fmt(i.iva)}</td>
+      <td class="num" style="font-weight:700">${fmt(i.total)}</td>
+      <td><span class="badge ${i.estado==='Paga'?'b-paid':'b-pend'}">${esc(i.estado)}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm" onclick="imprimirFactura('${i.id}')">🖨</button>
+        <button class="btn btn-sm btn-ok" onclick="marcarPaga('${i.id}')">✓</button>
+        <button class="btn btn-sm btn-danger" onclick="delInvoice('${i.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="topbar"><div><h2>Facturas</h2><div class="sub">Emissão e controlo de facturação</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Nova Factura</h3>
+      <div style="font-size:12px;color:#64748b">Nº automático: <b>${proximoNumeroFactura()}</b></div></div>
+    <div class="panel-b">
+      <form onsubmit="return addInvoice(event)" id="invForm">
+        <div class="grid">
+          <div class="field"><label>Cliente *</label><select name="clienteId" required>${clientOptions()}</select></div>
+          <div class="field"><label>Projecto</label><select name="projectId"><option value="">—</option>${projectOptions()}</select></div>
+          <div class="field"><label>Data</label><input type="date" name="data" value="${today()}"></div>
+          <div class="field"><label>Vencimento</label><input type="date" name="vencimento"></div>
+          <div class="field"><label>IVA (%)</label><input type="number" step="0.01" name="ivaPct" value="14"></div>
+        </div>
+
+        <div style="margin-top:18px">
+          <label style="font-size:11.5px;font-weight:600;color:#475569">Linhas da Factura</label>
+          <div class="line-row" style="font-size:11px;color:#64748b;font-weight:700;margin-top:8px">
+            <div>Descrição</div><div>Qtd</div><div>Preço Unit.</div><div>Total</div><div></div>
+          </div>
+          <div id="linhas">
+            ${linhaFacturaHTML()}
+            ${linhaFacturaHTML()}
+          </div>
+          <button type="button" class="btn btn-sm btn-sec mt" onclick="addLinha()">➕ Adicionar Linha</button>
+        </div>
+
+        <div class="btn-row"><button class="btn" type="submit">🧾 Emitir Factura</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Facturas Emitidas (${DB.invoices.length})</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Número</th><th>Data</th><th>Cliente</th><th class="num">Subtotal</th><th class="num">IVA</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="8" class="empty">Sem facturas emitidas.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function linhaFacturaHTML(){
+  return `<div class="line-row">
+    <input placeholder="Descrição do item/serviço">
+    <input type="number" step="0.01" placeholder="1" value="1">
+    <input type="number" step="0.01" placeholder="0.00">
+    <input type="text" readonly value="0,00" style="background:#f8fafc">
+    <button type="button" class="btn btn-sm btn-danger" onclick="this.parentElement.remove()">✕</button>
+  </div>`;
+}
+function addLinha(){
+  const d = document.createElement('div');
+  d.innerHTML = linhaFacturaHTML();
+  document.getElementById('linhas').appendChild(d.firstElementChild);
+}
+
+function addInvoice(ev){
+  ev.preventDefault(); const f = ev.target;
+  const linhas = [...document.querySelectorAll('#linhas .line-row')].map(r => {
+    const inputs = r.querySelectorAll('input');
+    const desc = inputs[0].value.trim();
+    const qty = n(inputs[1].value), price = n(inputs[2].value);
+    return { desc, qty, price, total: qty * price };
+  }).filter(l => l.desc && l.qty > 0);
+
+  if(!linhas.length){ alert('Adicione pelo menos uma linha válida.'); return false; }
+
+  const subtotal = linhas.reduce((a,l) => a + l.total, 0);
+  const ivaPct = n(f.ivaPct.value);
+  const iva = subtotal * ivaPct / 100;
+
+  DB.invoices.push({
+    id: uid(), numero: proximoNumeroFactura(),
+    clienteId: f.clienteId.value, projectId: f.projectId.value,
+    data: f.data.value || today(), vencimento: f.vencimento.value,
+    linhas, subtotal, ivaPct, iva, total: subtotal + iva, estado: 'Pendente'
+  });
+  save(); render(); return false;
+}
+function marcarPaga(id){
+  const i = DB.invoices.find(x => x.id === id);
+  i.estado = i.estado === 'Paga' ? 'Pendente' : 'Paga'; save(); render();
+}
+function delInvoice(id){
+  if(!confirm('Eliminar factura?')) return;
+  DB.invoices = DB.invoices.filter(i => i.id !== id); save(); render();
+}
+
+function imprimirFactura(id){
+  const inv = DB.invoices.find(i => i.id === id);
+  const cli = DB.clients.find(c => c.id === inv.clienteId) || {};
+  const proj = DB.projects.find(p => p.id === inv.projectId);
+
+  const linhas = inv.linhas.map(l => `
+    <tr>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0">${esc(l.desc)}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right">${l.qty}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right">${fmtN(l.price)}</td>
+      <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right">${fmtN(l.total)}</td>
+    </tr>`).join('');
+
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>${inv.numero}</title>
+  <style>
+    body{font-family:Arial,sans-serif;padding:40px;color:#1e293b;max-width:800px;margin:auto}
+    .head{display:flex;justify-content:space-between;border-bottom:3px solid #0284c7;padding-bottom:18px;margin-bottom:24px}
+    .head h1{font-size:26px;color:#0284c7;letter-spacing:2px;margin:0}
+    .head p{margin:3px 0;font-size:12px;color:#475569}
+    .ttl{font-size:22px;font-weight:700;color:#0f172a;text-align:right}
+    table{width:100%;border-collapse:collapse;margin-top:20px;font-size:13px}
+    th{background:#f1f5f9;padding:9px;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+    .tot{width:280px;margin-left:auto;margin-top:16px;font-size:13px}
+    .tot tr td{padding:6px 8px}
+    .tot .grand{background:#0284c7;color:#fff;font-weight:700;font-size:15px}
+    .foot{margin-top:50px;border-top:1px solid #e2e8f0;padding-top:14px;font-size:11px;color:#64748b;text-align:center;line-height:1.6}
+    .box{background:#f8fafc;padding:14px;border-radius:8px;font-size:12.5px;line-height:1.6}
+  </style></head><body>
+    <div class="head">
+      <div>
+        <h1>BRIVAL-SG</h1>
+        <p>NIF: ${COMPANY.nif}</p>
+        <p>${COMPANY.endereco}</p>
+        <p>${COMPANY.email} · ${COMPANY.tel}</p>
+      </div>
+      <div>
+        <div class="ttl">FACTURA</div>
+        <p style="text-align:right"><b>${inv.numero}</b></p>
+        <p style="text-align:right">Data: ${dataBR(inv.data)}</p>
+        <p style="text-align:right">Vencimento: ${dataBR(inv.vencimento)}</p>
+      </div>
+    </div>
+
+    <div class="box">
+      <b>Cliente:</b> ${esc(cli.nome||'—')}<br>
+      <b>NIF:</b> ${esc(cli.nif||'—')} &nbsp;|&nbsp; <b>Telefone:</b> ${esc(cli.telefone||'—')}<br>
+      <b>Endereço:</b> ${esc(cli.endereco||'—')}
+      ${proj ? `<br><b>Projecto:</b> ${esc(proj.nome)}` : ''}
+    </div>
+
+    <table>
+      <thead><tr><th>Descrição</th><th style="text-align:right">Qtd</th><th style="text-align:right">Preço Unit.</th><th style="text-align:right">Total</th></tr></thead>
+      <tbody>${linhas}</tbody>
+    </table>
+
+    <table class="tot">
+      <tr><td>Subtotal</td><td style="text-align:right">${fmt(inv.subtotal)}</td></tr>
+      <tr><td>IVA (${inv.ivaPct}%)</td><td style="text-align:right">${fmt(inv.iva)}</td></tr>
+      <tr class="grand"><td>TOTAL A PAGAR</td><td style="text-align:right">${fmt(inv.total)}</td></tr>
+    </table>
+
+    <div class="foot">
+      Obrigado pela preferência. Este documento serve de prova de prestação de serviço / venda.<br>
+      ${COMPANY.nome} · NIF ${COMPANY.nif} · ${COMPANY.endereco}
+    </div>
+  </body></html>`;
+
+  const w = window.open('', '_blank');
+  w.document.write(html); w.document.close();
+  setTimeout(() => w.print(), 400);
+}
+
+/* =====================================================================
+   7. FUNCIONÁRIOS
+   ===================================================================== */
+function viewEmployees(){
+  const rows = DB.employees.map(e => {
+    const proj = DB.projects.find(p => p.id === e.projectId);
+    const calc = processarSalario(e.salarioBase, e.subsidios);
+    const pago = (e.pagamentos||[]).reduce((a,p) => a + n(p.custoEmpresa), 0);
+    const abaixo = n(e.salarioBase) < SALARIO_MINIMO;
+    return `<tr>
+      <td><b>${esc(e.nome)}</b><div style="font-size:11px;color:#94a3b8">${esc(e.funcao)}</div></td>
+      <td>${proj?esc(proj.nome):'—'}</td>
+      <td class="num">${fmt(e.salarioBase)}</td>
+      <td class="num">${fmt(e.subsidios)}</td>
+      <td class="num">${fmt(calc.bruto)}</td>
+      <td class="num" style="color:#dc2626">${fmt(calc.inssTrab)}</td>
+      <td class="num" style="color:#dc2626">${fmt(calc.irt)}</td>
+      <td class="num" style="color:#059669;font-weight:700">${fmt(calc.liquido)}</td>
+      <td class="num">${fmt(calc.custoEmpresa)}</td>
+      <td class="num">${fmt(pago)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-ok" onclick="pagarSalario('${e.id}')">💰</button>
+        <button class="btn btn-sm btn-sec" onclick="verRecibo('${e.id}')">🧾</button>
+        <button class="btn btn-sm btn-danger" onclick="delEmployee('${e.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const totalMensal = DB.employees.reduce((a,e) => a + processarSalario(e.salarioBase, e.subsidios).custoEmpresa, 0);
+
+  return `
+  <div class="topbar"><div><h2>Funcionários</h2><div class="sub">Gestão de pessoal e processamento salarial conforme a lei angolana</div></div></div>
+
+  <div class="note">
+    <b>Regras aplicadas:</b> INSS Trabalhador <b>3%</b> · INSS Empregador <b>8%</b> ·
+    IRT por escalões (Lei 11/22, isenção até 100.000 Kz) ·
+    Salário mínimo nacional de referência: <b>${fmt(SALARIO_MINIMO)}</b>.
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Novo Funcionário</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addEmployee(event)">
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Nome Completo *</label><input name="nome" required></div>
+          <div class="field"><label>Função *</label><input name="funcao" required placeholder="Ex.: Encarregado de Obra"></div>
+          <div class="field"><label>Projecto *</label><select name="projectId" required>${projectOptions()}</select></div>
+          <div class="field"><label>Salário Base (Kz) *</label><input type="number" step="0.01" name="salarioBase" required placeholder="0.00"></div>
+          <div class="field"><label>Subsídios (Kz)</label><input type="number" step="0.01" name="subsidios" placeholder="0.00"></div>
+          <div class="field"><label>Data de Admissão</label><input type="date" name="admissao" value="${today()}"></div>
+          <div class="field"><label>Tipo de Contrato</label>
+            <select name="contrato"><option>Sem Termo</option><option>A Termo Certo</option><option>A Termo Incerto</option><option>Prestação de Serviços</option></select></div>
+          <div class="field"><label>Nº INSS</label><input name="inss" placeholder="Nº de segurança social"></div>
+          <div class="field"><label>BI / NIF</label><input name="bi"></div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">➕ Adicionar Funcionário</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Quadro de Pessoal (${DB.employees.length})</h3>
+      <div style="font-size:12px;color:#64748b">Custo mensal da empresa: <b style="color:#dc2626">${fmt(totalMensal)}</b></div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>
+        <th>Funcionário</th><th>Projecto</th><th class="num">Base</th><th class="num">Subs.</th>
+        <th class="num">Bruto</th><th class="num">INSS 3%</th><th class="num">IRT</th>
+        <th class="num">Líquido</th><th class="num">Custo Empresa</th><th class="num">Pago</th><th></th>
+      </tr></thead>
+      <tbody>${rows || `<tr><td colspan="11" class="empty">Sem funcionários registados.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+
+function addEmployee(ev){
+  ev.preventDefault(); const f = ev.target;
+  DB.employees.push({
+    id: uid(), nome: f.nome.value.trim(), funcao: f.funcao.value.trim(),
+    projectId: f.projectId.value, salarioBase: n(f.salarioBase.value),
+    subsidios: n(f.subsidios.value), admissao: f.admissao.value,
+    contrato: f.contrato.value, inss: f.inss.value.trim(), bi: f.bi.value.trim(),
+    pagamentos: []
+  });
+  save(); render(); return false;
+}
+function delEmployee(id){
+  if(!confirm('Eliminar funcionário e histórico de pagamentos?')) return;
+  DB.employees = DB.employees.filter(e => e.id !== id); save(); render();
+}
+function pagarSalario(id){
+  const e = DB.employees.find(x => x.id === id);
+  const mes = prompt('Mês de referência (AAAA-MM):', monthKey());
+  if(!mes) return;
+  e.pagamentos = e.pagamentos || [];
+  if(e.pagamentos.some(p => p.mes === mes)){
+    if(!confirm('Já existe pagamento para ' + mes + '. Registar novamente?')) return;
+  }
+  const c = processarSalario(e.salarioBase, e.subsidios);
+  e.pagamentos.push({ id: uid(), mes, data: today(), ...c });
+  save(); render();
+  alert(`Salário processado (${mes}):\nBruto: ${fmt(c.bruto)}\nINSS 3%: ${fmt(c.inssTrab)}\nIRT: ${fmt(c.irt)}\nLíquido: ${fmt(c.liquido)}\nCusto Empresa: ${fmt(c.custoEmpresa)}`);
+}
+function verRecibo(id){
+  const e = DB.employees.find(x => x.id === id);
+  const c = processarSalario(e.salarioBase, e.subsidios);
+  alert(`RECIBO DE VENCIMENTO — ${e.nome}\nFunção: ${e.funcao}\n\n` +
+    `Salário Base: ${fmt(e.salarioBase)}\nSubsídios: ${fmt(e.subsidios)}\n` +
+    `Total Bruto: ${fmt(c.bruto)}\n\n` +
+    `Descontos:\n  INSS (3%): ${fmt(c.inssTrab)}\n  IRT: ${fmt(c.irt)}\n` +
+    `Salário Líquido: ${fmt(c.liquido)}\n\n` +
+    `Encargos da empresa:\n  INSS Patronal (8%): ${fmt(c.inssEmp)}\n` +
+    `Custo Total: ${fmt(c.custoEmpresa)}`);
+}
+
+/* =====================================================================
+   8. EQUIPAMENTOS
+   ===================================================================== */
+function viewEquipments(){
+  const rows = DB.equipments.map(e => {
+    const proj = DB.projects.find(p => p.id === e.projectId);
+    const depMes = depreciacaoMensal(e);
+    const depAc = depreciacaoAcumulada(e);
+    const liquido = n(e.custo) - depAc;
+    return `<tr>
+      <td><b>${esc(e.nome)}</b><div style="font-size:11px;color:#94a3b8">${esc(e.marca||'—')}</div></td>
+      <td>${proj?esc(proj.nome):'—'}</td>
+      <td class="num">${fmt(e.custo)}</td>
+      <td>${dataBR(e.dataCompra)}</td>
+      <td class="num">${e.vidaUtil} anos</td>
+      <td class="num">${fmt(depMes)}</td>
+      <td class="num" style="color:#dc2626">${fmt(depAc)}</td>
+      <td class="num" style="font-weight:700">${fmt(liquido)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-sec" onclick="usoEquipamento('${e.id}')">Uso</button>
+        <button class="btn btn-sm btn-danger" onclick="delEquipment('${e.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  const totalDep = DB.equipments.reduce((a,e) => a + depreciacaoAcumulada(e), 0);
+
+  return `
+  <div class="topbar"><div><h2>Equipamentos</h2><div class="sub">Registo, uso e amortização (depreciação linear)</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Novo Equipamento</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addEquipment(event)">
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Nome / Designação *</label><input name="nome" required placeholder="Ex.: Betoneira 400L"></div>
+          <div class="field"><label>Marca / Modelo</label><input name="marca"></div>
+          <div class="field"><label>Projecto *</label><select name="projectId" required>${projectOptions()}</select></div>
+          <div class="field"><label>Valor de Aquisição (Kz) *</label><input type="number" step="0.01" name="custo" required></div>
+          <div class="field"><label>Valor Residual (Kz)</label><input type="number" step="0.01" name="valorResidual" value="0"></div>
+          <div class="field"><label>Data de Compra *</label><input type="date" name="dataCompra" value="${today()}" required></div>
+          <div class="field"><label>Vida Útil (anos) *</label><input type="number" step="1" name="vidaUtil" value="5" required></div>
+          <div class="field"><label>Nº de Série</label><input name="serie"></div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">➕ Adicionar Equipamento</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Parque de Equipamentos (${DB.equipments.length})</h3>
+      <div style="font-size:12px;color:#64748b">Depreciação acumulada: <b style="color:#dc2626">${fmt(totalDep)}</b></div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Equipamento</th><th>Projecto</th><th class="num">Custo</th><th>Compra</th><th class="num">Vida Útil</th>
+        <th class="num">Deprec./Mês</th><th class="num">Acumulada</th><th class="num">Valor Líquido</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="9" class="empty">Sem equipamentos registados.</td></tr>`}</tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Registo de Utilização</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Data</th><th>Equipamento</th><th>Operador</th><th class="num">Horas</th><th>Observações</th></tr></thead>
+      <tbody>${(DB.equipments.flatMap(e => (e.usos||[]).map(u => ({...u, eq: e.nome})))
+        .sort((a,b) => (b.data||'').localeCompare(a.data||'')).slice(0,15)
+        .map(u => `<tr><td>${dataBR(u.data)}</td><td>${esc(u.eq)}</td><td>${esc(u.operador||'—')}</td>
+          <td class="num">${u.horas}</td><td>${esc(u.notas||'—')}</td></tr>`).join('')
+        || `<tr><td colspan="5" class="empty">Sem registos de utilização.</td></tr>`)}</tbody>
+    </table></div>
+  </div>`;
+}
+function addEquipment(ev){
+  ev.preventDefault(); const f = ev.target;
+  DB.equipments.push({
+    id: uid(), nome: f.nome.value.trim(), marca: f.marca.value.trim(),
+    projectId: f.projectId.value, custo: n(f.custo.value),
+    valorResidual: n(f.valorResidual.value), dataCompra: f.dataCompra.value,
+    vidaUtil: n(f.vidaUtil.value) || 5, serie: f.serie.value.trim(), usos: []
+  });
+  save(); render(); return false;
+}
+function delEquipment(id){
+  if(!confirm('Eliminar equipamento?')) return;
+  DB.equipments = DB.equipments.filter(e => e.id !== id); save(); render();
+}
+function usoEquipamento(id){
+  const e = DB.equipments.find(x => x.id === id);
+  const horas = prompt(`Horas de utilização de "${e.nome}":`, '8');
+  if(horas === null) return;
+  const operador = prompt('Operador responsável:', '') || '';
+  const notas = prompt('Observações:', '') || '';
+  e.usos = e.usos || [];
+  e.usos.push({ id: uid(), data: today(), horas: n(horas), operador, notas });
+  save(); render();
+}
+
+/* =====================================================================
+   9. CUSTOS FIXOS
+   ===================================================================== */
+function viewFixedCosts(){
+  const rows = DB.fixedCosts.map(f => {
+    const proj = DB.projects.find(p => p.id === f.projectId);
+    const pago = (f.pagamentos||[]).reduce((a,p) => a + n(p.valor), 0);
+    return `<tr>
+      <td><b>${esc(f.descricao)}</b><div style="font-size:11px;color:#94a3b8">${esc(f.categoria||'—')}</div></td>
+      <td>${proj?esc(proj.nome):'—'}</td>
+      <td class="num">${fmt(f.valor)}</td>
+      <td><span class="badge b-plan">${esc(f.periodicidade)}</span></td>
+      <td class="num" style="color:#dc2626;font-weight:700">${fmt(pago)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-sm btn-ok" onclick="pagarFixo('${f.id}')">Pagar</button>
+        <button class="btn btn-sm btn-danger" onclick="delFixo('${f.id}')">✕</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  return `
+  <div class="topbar"><div><h2>Custos Fixos</h2><div class="sub">Renda, água, luz, internet, seguros e outros custos recorrentes</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Novo Custo Fixo</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addFixo(event)">
+        <div class="grid">
+          <div class="field" style="grid-column:span 2"><label>Descrição *</label><input name="descricao" required placeholder="Ex.: Renda do escritório"></div>
+          <div class="field"><label>Categoria</label>
+            <select name="categoria"><option>Renda</option><option>Água</option><option>Energia</option>
+              <option>Internet/Telecom</option><option>Seguros</option><option>Impostos</option><option>Outros</option></select></div>
+          <div class="field"><label>Projecto *</label><select name="projectId" required>${projectOptions()}</select></div>
+          <div class="field"><label>Valor (Kz) *</label><input type="number" step="0.01" name="valor" required></div>
+          <div class="field"><label>Periodicidade</label>
+            <select name="periodicidade"><option>Mensal</option><option>Trimestral</option><option>Semestral</option><option>Anual</option></select></div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">➕ Adicionar Custo Fixo</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Custos Fixos Registados (${DB.fixedCosts.length})</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Descrição</th><th>Projecto</th><th class="num">Valor</th><th>Periodicidade</th><th class="num">Total Pago</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="6" class="empty">Sem custos fixos registados.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function addFixo(ev){
+  ev.preventDefault(); const f = ev.target;
+  DB.fixedCosts.push({ id: uid(), descricao: f.descricao.value.trim(),
+    categoria: f.categoria.value, projectId: f.projectId.value,
+    valor: n(f.valor.value), periodicidade: f.periodicidade.value, pagamentos: [] });
+  save(); render(); return false;
+}
+function delFixo(id){
+  if(!confirm('Eliminar custo fixo?')) return;
+  DB.fixedCosts = DB.fixedCosts.filter(f => f.id !== id); save(); render();
+}
+function pagarFixo(id){
+  const f = DB.fixedCosts.find(x => x.id === id);
+  const mes = prompt('Mês de referência (AAAA-MM):', monthKey());
+  if(!mes) return;
+  f.pagamentos = f.pagamentos || [];
+  f.pagamentos.push({ id: uid(), mes, data: today(), valor: n(f.valor) });
+  save(); render();
+}
+
+/* =====================================================================
+   10. DESPESAS DE ESCRITÓRIO
+   ===================================================================== */
+function viewOffice(){
+  const rows = DB.officeExpenses.slice().reverse().map(o => {
+    const proj = DB.projects.find(p => p.id === o.projectId);
+    return `<tr>
+      <td>${dataBR(o.data)}</td>
+      <td>${proj?esc(proj.nome):'—'}</td>
+      <td>${esc(o.categoria)}</td>
+      <td>${esc(o.descricao)}</td>
+      <td class="num" style="font-weight:700;color:#dc2626">${fmt(o.valor)}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="delOffice('${o.id}')">✕</button></td>
+    </tr>`;
+  }).join('');
+  const total = DB.officeExpenses.reduce((a,o) => a + n(o.valor), 0);
+
+  return `
+  <div class="topbar"><div><h2>Despesas de Escritório</h2><div class="sub">Material, limpeza, comunicações, pequenas compras</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Nova Despesa</h3></div>
+    <div class="panel-b">
+      <form onsubmit="return addOffice(event)">
+        <div class="grid">
+          <div class="field"><label>Projecto *</label><select name="projectId" required>${projectOptions()}</select></div>
+          <div class="field"><label>Data</label><input type="date" name="data" value="${today()}"></div>
+          <div class="field"><label>Categoria</label>
+            <select name="categoria"><option>Material de Escritório</option><option>Limpeza</option>
+              <option>Comunicações</option><option>Combustível</option><option>Transporte</option>
+              <option>Manutenção</option><option>Outros</option></select></div>
+          <div class="field" style="grid-column:span 2"><label>Descrição *</label><input name="descricao" required></div>
+          <div class="field"><label>Valor (Kz) *</label><input type="number" step="0.01" name="valor" required></div>
+        </div>
+        <div class="btn-row"><button class="btn" type="submit">➕ Registar Despesa</button></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Despesas Registadas</h3>
+      <div style="font-weight:700;color:#dc2626">Total: ${fmt(total)}</div></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Data</th><th>Projecto</th><th>Categoria</th><th>Descrição</th><th class="num">Valor</th><th></th></tr></thead>
+      <tbody>${rows || `<tr><td colspan="6" class="empty">Sem despesas registadas.</td></tr>`}</tbody>
+    </table></div>
+  </div>`;
+}
+function addOffice(ev){
+  ev.preventDefault(); const f = ev.target;
+  DB.officeExpenses.push({ id: uid(), projectId: f.projectId.value,
+    data: f.data.value || today(), categoria: f.categoria.value,
+    descricao: f.descricao.value.trim(), valor: n(f.valor.value) });
+  save(); render(); return false;
+}
+function delOffice(id){
+  DB.officeExpenses = DB.officeExpenses.filter(o => o.id !== id); save(); render();
+}
+
+/* =====================================================================
+   11. RELATÓRIOS & PROJECÇÃO 5 ANOS
+   ===================================================================== */
+let reportProj = '';
+let reportGrowth = 15;
+let reportInfl = 8;
+
+function viewReports(){
+  const sel = reportProj;
+  const scope = sel ? [DB.projects.find(p => p.id === sel)].filter(Boolean) : DB.projects;
+
+  let receita = 0, custoTotal = 0;
+  scope.forEach(p => { const f = projectFinance(p.id); receita += f.receita; custoTotal += f.custoTotal; });
+
+  const g = reportGrowth / 100, inf = reportInfl / 100;
+  let linhas = '';
+  let rAcc = receita, cAcc = custoTotal;
+  let totalR = 0, totalC = 0;
+  for(let y = 1; y <= 5; y++){
+    if(y > 1){ rAcc *= (1 + g); cAcc *= (1 + inf); }
+    const lucro = rAcc - cAcc;
+    const margem = rAcc > 0 ? (lucro / rAcc) * 100 : 0;
+    totalR += rAcc; totalC += lucro >= 0 ? cAcc : cAcc;
+    linhas += `<tr>
+      <td><b>Ano ${y}</b> <span style="font-size:11px;color:#94a3b8">(${new Date().getFullYear() + y - 1})</span></td>
+      <td class="num" style="color:#059669">${fmt(rAcc)}</td>
+      <td class="num" style="color:#dc2626">${fmt(cAcc)}</td>
+      <td class="num" style="font-weight:700;color:${lucro>=0?'#059669':'#dc2626'}">${fmt(lucro)}</td>
+      <td class="num">${margem.toFixed(1)}%</td>
+    </tr>`;
+  }
+  const lucroTotal = totalR - totalC;
+
+  /* Tabela por projecto */
+  const projRows = DB.projects.map(p => {
+    const f = projectFinance(p.id);
+    return `<tr>
+      <td><b>${esc(p.nome)}</b></td>
+      <td>${statusBadge(p.estado)}</td>
+      <td class="num">${fmt(p.orcamento)}</td>
+      <td class="num" style="color:#059669">${fmt(f.receita)}</td>
+      <td class="num" style="color:#dc2626">${fmt(f.custoTotal)}</td>
+      <td class="num" style="font-weight:700;color:${f.lucro>=0?'#059669':'#dc2626'}">${fmt(f.lucro)}</td>
+      <td class="num">${f.margem.toFixed(1)}%</td>
+      <td class="num">${f.receita>0?((f.receita - f.cogs)/f.receita*100).toFixed(1)+'%':'—'}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" class="empty">Sem projectos.</td></tr>`;
+
+  return `
+  <div class="topbar"><div><h2>Relatórios & Projecção</h2><div class="sub">Estimativa de ganhos e evolução do projecto para os próximos 5 anos</div></div></div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Parâmetros da Projecção</h3></div>
+    <div class="panel-b">
+      <div class="grid">
+        <div class="field"><label>Âmbito</label>
+          <select onchange="reportProj=this.value; render();">
+            <option value="">Todos os projectos</option>
+            ${projectOptions(sel)}
+          </select>
+        </div>
+        <div class="field"><label>Crescimento anual das vendas (%)</label>
+          <input type="number" step="0.1" value="${reportGrowth}" onchange="reportGrowth=parseFloat(this.value)||0; render();"></div>
+        <div class="field"><label>Inflação anual de custos (%)</label>
+          <input type="number" step="0.1" value="${reportInfl}" onchange="reportInfl=parseFloat(this.value)||0; render();"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cards">
+    <div class="card"><div class="lbl">Receita Acumulada 5 Anos</div><div class="val green">${fmt(totalR)}</div></div>
+    <div class="card"><div class="lbl">Custos Acumulados 5 Anos</div><div class="val red">${fmt(totalC)}</div></div>
+    <div class="card"><div class="lbl">Lucro Acumulado 5 Anos</div><div class="val ${lucroTotal>=0?'green':'red'}">${fmt(lucroTotal)}</div></div>
+    <div class="card"><div class="lbl">Margem Média</div><div class="val blue">${totalR>0?((lucroTotal/totalR)*100).toFixed(1):'0.0'}%</div></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Projecção Financeira — 5 Anos</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Período</th><th class="num">Receita Estimada</th><th class="num">Custos Estimados</th><th class="num">Lucro Estimado</th><th class="num">Margem</th></tr></thead>
+      <tbody>${linhas}</tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Desempenho por Projecto</h3></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Projecto</th><th>Estado</th><th class="num">Orçamento</th><th class="num">Receita</th>
+        <th class="num">Custos</th><th class="num">Lucro</th><th class="num">Margem</th><th class="num">Margem Bruta</th></tr></thead>
+      <tbody>${projRows}</tbody>
+    </table></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-h"><h3>Dados da Empresa</h3></div>
+    <div class="panel-b" style="font-size:13px;line-height:1.9;color:#475569">
+      <b style="color:#0f172a;font-size:15px">${COMPANY.nome}</b><br>
+      NIF: <b>${COMPANY.nif}</b><br>
+      Endereço: ${COMPANY.endereco}<br>
+      E-mail: ${COMPANY.email} · Telefone: ${COMPANY.tel}
+    </div>
+  </div>`;
+}
+
+/* =====================================================================
+   INICIALIZAÇÃO
+   ===================================================================== */
+load();
+if(!DB.products.length && !DB.projects.length){
+  /* primeira utilização — nada a fazer, ecrãs mostram estados vazios */
+}
+render();
+
+/* Atualizar preços das linhas de factura em tempo real */
+document.addEventListener('input', e => {
+  if(e.target.closest('#linhas')){
+    const row = e.target.closest('.line-row');
+    if(!row) return;
+    const ins = row.querySelectorAll('input');
+    const t = n(ins[1].value) * n(ins[2].value);
+    ins[3].value = fmtN(t);
+  }
+});
+
+/* Salvaguarda antes de fechar */
+window.addEventListener('beforeunload', save);
+</script>
+</body>
+</html>
